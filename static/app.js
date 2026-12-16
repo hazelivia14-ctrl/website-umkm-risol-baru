@@ -89,7 +89,16 @@ function renderSales(){
 
   renderCart();
 }
+document.querySelector('#salesProducts').addEventListener('click', function(e){
+  const card = e.target.closest('.sale-product');
+  if (!card || card.classList.contains('disabled')) return;
 
+  const id = card.dataset.productId;
+  if (id) {
+    window.addToCart(id);
+    alert('Produk berhasil dipilih!');
+  }
+});
 $('#salesProducts').addEventListener('click', function(e){
   const card = e.target.closest('.sale-product');
   if (!card || card.classList.contains('disabled')) return;
