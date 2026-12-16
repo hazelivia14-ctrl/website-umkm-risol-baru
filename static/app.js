@@ -66,7 +66,37 @@ function shortMoney(n){return n>=1e6?(n/1e6).toFixed(1)+'jt':n>=1000?Math.round(
 function renderProducts(){let q=($('#productSearch')?.value||'').toLowerCase();let list=state.produk.filter(p=>p.nama.toLowerCase().includes(q));$('#productCount').textContent=`${list.length} dari ${state.produk.length} produk`;$('#productsTable').innerHTML=list.length?list.map(p=>`<tr><td><div class="product-cell"><div class="product-thumb">🥟</div><b>${esc(p.nama)}</b></div></td><td>${money(p.harga)}</td><td><b>${p.stok}</b> buah</td><td>${stockStatus(p.stok)}</td><td class="right"><button class="action-btn" onclick="editProduct('${p.id}')">Edit</button><button class="action-btn" onclick="addStock('${p.id}')">+ Stok</button><button class="action-btn" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:25px;color:#aaa">Produk tidak ditemukan.</td></tr>'}
 function openProduct(p){$('#productForm').reset();$('#productId').value=p?.id||'';$('#modalTitle').textContent=p?'Edit Produk':'Tambah Produk';$('#productName').value=p?.nama||'';$('#productPrice').value=p?.harga||'';$('#productStock').value=p?.stok??'';$('#productModal').classList.add('show')}
 window.editProduct=id=>openProduct(state.produk.find(p=>p.id===id));window.addStock=async id=>{let p=state.produk.find(x=>x.id===id),s=prompt(`Tambah stok untuk ${p.nama}. Masukkan jumlah:`);if(s===null)return;let n=Number(s);if(!Number.isInteger(n)||n<=0)return toast('Jumlah harus berupa bilangan bulat lebih dari 0.',true);try{await api('/api/stock',{method:'POST',body:JSON.stringify({id,jumlah:n})});await refresh();toast('Stok berhasil ditambahkan.')}catch(e){toast(e.message,true)}};window.deleteProduct=async id=>{let p=state.produk.find(x=>x.id===id);if(!confirm(`Hapus produk ${p.nama}?`))return;try{await api('/api/products/'+id,{method:'POST',body:JSON.stringify({action:'delete'})});state.cart=state.cart.filter(x=>x.id!==id);await refresh();toast('Produk berhasil dihapus.')}catch(e){toast(e.message,true)}};
-function renderSales(){let q=($('#salesSearch')?.value||'').toLowerCase();let list=state.produk.filter(p=>p.nama.toLowerCase().includes(q));$('#salesProducts').innerHTML=list.length?list.map(p=>`<div class="sale-product ${p.stok===0?'disabled':''}" ${p.stok?'onclick="addToCart(\'${p.id}\')"':''}><div class="product-thumb">🥟</div><div><b>${esc(p.nama)}</b><small>${money(p.harga)} · Stok ${p.stok}</small></div><span class="add">${p.stok?'+':'–'}</span></div>`).join(''):'<div class="muted">Produk tidak ditemukan.</div>';renderCart()}
+
+function renderSales(){
+  let q = ($('#salesSearch')?.value || '').toLowerCase();
+  let list = state.produk.filter(p =>
+    p.nama.toLowerCase().includes(q)
+  );
+
+  $('#salesProducts').innerHTML = list.length
+    ? list.map(p => `
+      <div class="sale-product ${p.stok===0?'disabled':''}"
+           data-product-id="${esc(p.id)}">
+        <div class="product-thumb">🥟</div>
+        <div>
+          <b>${esc(p.nama)}</b>
+          <small>${money(p.harga)} · Stok ${p.stok}</small>
+        </div>
+        <span class="add">${p.stok ? '+' : '–'}</span>
+      </div>
+    `).join('')
+    : '<div class="muted">Produk tidak ditemukan.</div>';
+
+  renderCart();
+}
+
+$('#salesProducts').addEventListener('click', function(e){
+  const card = e.target.closest('.sale-product');
+  if (!card || card.classList.contains('disabled')) return;
+
+  const id = card.dataset.productId;
+  if (id) window.addToCart(id);
+});
 window.addToCart=id=>{let p=state.produk.find(x=>x.id===id),item=state.cart.find(x=>x.id===id);if(!p||p.stok===0)return;if(item){if(item.jumlah>=p.stok)return toast('Jumlah melebihi stok tersedia.',true);item.jumlah++}else state.cart.push({id,jumlah:1});renderCart()};window.changeQty=(id,delta)=>{let x=state.cart.find(a=>a.id===id),p=state.produk.find(a=>a.id===id);if(!x)return;x.jumlah+=delta;if(x.jumlah<=0)state.cart=state.cart.filter(a=>a.id!==id);else if(x.jumlah>p.stok){x.jumlah=p.stok;toast('Jumlah sudah mencapai stok tersedia.',true)}renderCart()};function renderCart(){let count=state.cart.reduce((a,x)=>a+x.jumlah,0),total=state.cart.reduce((a,x)=>{let p=state.produk.find(z=>z.id===x.id);return a+(p?p.harga*x.jumlah:0)},0);$('#cartCount').textContent=count+' buah';$('#cartSubtotal').textContent=money(total);$('#cartTotal').textContent=money(total);$('#cartItems').innerHTML=state.cart.length?state.cart.map(x=>{let p=state.produk.find(z=>z.id===x.id);return p?`<div class="cart-row"><div class="product-thumb">🥟</div><div class="cart-row-info"><b>${esc(p.nama)}</b><small>${money(p.harga*x.jumlah)}</small></div><div class="qty-control"><button onclick="changeQty('${x.id}',-1)">−</button><span>${x.jumlah}</span><button onclick="changeQty('${x.id}',1)">+</button></div></div>`:''}).join(''):'<div class="cart-empty">🛍️<b>Keranjang masih kosong</b><span>Pilih produk untuk memulai transaksi.</span></div>';let cash=Number($('#cashInput').value||0);$('#changeAmount').textContent=money(Math.max(0,cash-total));$('#checkoutBtn').disabled=!count||cash<total}
 $('#cashInput').addEventListener('input',renderCart);$('#clearCart').onclick=()=>{state.cart=[];renderCart()};$('#checkoutBtn').onclick=async()=>{let total=state.cart.reduce((a,x)=>a+state.produk.find(p=>p.id===x.id).harga*x.jumlah,0),bayar=Number($('#cashInput').value);if(bayar<total)return toast('Uang pembayaran belum mencukupi.',true);try{let t=await api('/api/transactions',{method:'POST',body:JSON.stringify({items:state.cart,bayar})});state.cart=[];$('#cashInput').value='';await refresh();showPage('history');showDetail(t.id);toast('Transaksi berhasil disimpan!')}catch(e){toast(e.message,true)}};
 function renderHistory(){let q=($('#historySearch')?.value||'').toLowerCase(),list=[...state.transaksi].reverse().filter(t=>t.id.toLowerCase().includes(q)||dateText(t.tanggal).toLowerCase().includes(q));$('#historyTable').innerHTML=list.length?list.map(t=>`<tr><td><b>#${t.id.slice(0,8).toUpperCase()}</b></td><td>${dateText(t.tanggal)}</td><td>${t.barang.reduce((a,x)=>a+x.jumlah,0)} buah</td><td><b>${money(t.total)}</b></td><td><button class="action-btn" onclick="showDetail('${t.id}')">Detail</button></td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:25px;color:#aaa">Belum ada transaksi.</td></tr>'}
