@@ -109,3 +109,6 @@ $('#today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',d
 console.log("Tes addToCart:", typeof window.addToCart);
 alert(typeof window.addToCart);
 alert('addToCart: ' + typeof window.addToCart);
+document.querySelector('#salesProducts').addEventListener('click', function(){
+  alert('AREA PRODUK BERHASIL DIKETUK');
+});
