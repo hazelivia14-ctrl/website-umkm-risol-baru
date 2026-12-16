@@ -96,7 +96,7 @@ document.querySelector('#salesProducts').addEventListener('click', function(e){
   const id = card.dataset.productId;
   if (id) {
     window.addToCart(id);
-    alert('Produk berhasil dipilih!');
+    
   }
 });
 $('#salesProducts').addEventListener('click', function(e){
