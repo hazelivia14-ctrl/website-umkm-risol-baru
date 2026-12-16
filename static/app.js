@@ -78,3 +78,4 @@ $('#addProductBtn').onclick=()=>openProduct();$('#productSearch').addEventListen
 $('#today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});refresh().catch(e=>toast(e.message,true));window.addEventListener('resize',()=>{if($('#page-dashboard').classList.contains('active'))drawChart()});
 console.log("Tes addToCart:", typeof window.addToCart);
 alert(typeof window.addToCart);
+alert('addToCart: ' + typeof window.addToCart);
