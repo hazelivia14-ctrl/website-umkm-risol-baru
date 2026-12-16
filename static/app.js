@@ -5,7 +5,7 @@ const dateText=s=>new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeSty
 
 // Penyimpanan lokal: cocok untuk GitHub Pages yang tidak menjalankan backend Python.
 // Data tersimpan di browser/perangkat yang sama melalui localStorage.
-const STORAGE_KEY='risolku_data_v1';
+const STORAGE_KEY='gorengantirex99_data_v1';
 const DATA_AWAL=[
  {nama:'Risol Sayur',harga:4000,stok:25},{nama:'Risol Coklat Lumer',harga:5000,stok:18},
  {nama:'Risol Matcha Lumer',harga:5000,stok:12},{nama:'Risol Tuna Jagung',harga:5000,stok:15},
