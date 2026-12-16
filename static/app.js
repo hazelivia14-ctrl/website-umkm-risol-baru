@@ -7,12 +7,12 @@ const dateText=s=>new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeSty
 // Data tersimpan di browser/perangkat yang sama melalui localStorage.
 const STORAGE_KEY='risolku_data_v1';
 const DATA_AWAL=[
- {nama:'Risol Sayur',harga:4000,stok:25},{nama:'Coklat Lumer',harga:5000,stok:18},
- {nama:'Matcha Lumer',harga:5000,stok:12},{nama:'Tuna Jagung',harga:5000,stok:15},
- {nama:'Pizza',harga:5000,stok:15},{nama:'Mayo Sosis',harga:6000,stok:18},
- {nama:'Coklat Keju',harga:6000,stok:15},{nama:'Oreo',harga:7000,stok:14},
- {nama:'Oreo Tiramisu',harga:7000,stok:12},{nama:'Abon Sapi',harga:7000,stok:12},
- {nama:'Taro',harga:7000,stok:15},{nama:'Red Velvet',harga:7000,stok:15}
+ {nama:'Risol Sayur',harga:4000,stok:25},{nama:'Risol Coklat Lumer',harga:5000,stok:18},
+ {nama:'Risol Matcha Lumer',harga:5000,stok:12},{nama:'Risol Tuna Jagung',harga:5000,stok:15},
+ {nama:'Risol Pizza',harga:5000,stok:15},{nama:'Risol Mayo Sosis',harga:6000,stok:18},
+ {nama:'Risol Coklat Keju',harga:6000,stok:15},{nama:'Risol Oreo',harga:7000,stok:14},
+ {nama:'Risol Oreo Tiramisu',harga:7000,stok:12},{nama:'Risol Abon Sapi',harga:7000,stok:12},
+ {nama:'Risol Taro',harga:7000,stok:15},{nama:'Risol Red Velvet',harga:7000,stok:15}
 ];
 function makeId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2)}
 function loadLocalData(){
